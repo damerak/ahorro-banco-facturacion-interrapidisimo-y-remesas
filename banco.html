@@ -294,7 +294,65 @@
 
     window.onload = function() {
         cargarFechasConDatos();
+        enfocarCeldaSinDatos();
     };
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') {
+            enfocarCeldaSinDatos();
+        }
+    });
+
+    window.addEventListener('focus', function() {
+        enfocarCeldaSinDatos();
+    });
+
+    function enfocarCeldaSinDatos() {
+        setTimeout(() => {
+            const filas = Array.from(tablaCorr.querySelectorAll('tr'));
+            let targetControl = null;
+            let targetRow = null;
+
+            for (const fila of filas) {
+                const selectTipo = fila.querySelector('.select-exp');
+                const inputValor = fila.querySelector('.input-valor');
+                if (!selectTipo || !inputValor) continue;
+
+                const tipoVacio = selectTipo.value.trim() === "";
+                const valorVacio = inputValor.value.trim() === "";
+
+                if (tipoVacio || valorVacio) {
+                    targetRow = fila;
+                    targetControl = tipoVacio ? selectTipo : inputValor;
+                    break;
+                }
+            }
+
+            if (!targetControl && filas.length > 0) {
+                const ultimaFila = filas[filas.length - 1];
+                targetRow = ultimaFila;
+                targetControl = ultimaFila.querySelector('.select-exp') || ultimaFila.querySelector('.input-valor');
+            }
+
+            if (targetControl) {
+                if (targetRow) {
+                    const stickyHeader = document.querySelector('.sticky-top-container');
+                    const stickyHeight = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0;
+                    const rowRect = targetRow.getBoundingClientRect();
+                    const viewportHeight = window.innerHeight;
+
+                    if (rowRect.top < stickyHeight + 10 || rowRect.bottom > viewportHeight - 10) {
+                        const destinoY = window.scrollY + rowRect.top - stickyHeight - 16;
+                        window.scrollTo({
+                            top: Math.max(0, destinoY),
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+                targetControl.focus({ preventScroll: true });
+            }
+        }, 60);
+    }
 
     function cargarFechasConDatos() {
         db.ref('banco').on('value', (snapshot) => {
@@ -360,6 +418,7 @@
                 crearFilaCorr(); 
                 calcularCorr();
                 calcularResumenMensual();
+                enfocarCeldaSinDatos();
             } else {
                 const fechasAnteriores = fechasConDatos
                     .filter(f => f < fechaSeleccionada)
@@ -377,6 +436,7 @@
                         crearFilaCorr(); 
                         calcularCorr();
                         calcularResumenMensual();
+                        enfocarCeldaSinDatos();
                     });
                 } else {
                     document.getElementById('saldo-inicio').value = "0";
@@ -386,6 +446,7 @@
                     crearFilaCorr(); 
                     calcularCorr();
                     calcularResumenMensual();
+                    enfocarCeldaSinDatos();
                 }
             }
         });
