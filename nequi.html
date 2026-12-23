@@ -13,13 +13,6 @@
             --danger-color: #ef4444;
             --border-color: #334155;
             --row-red: rgba(239, 68, 68, 0.3);
-            --key-color: #fbbf24;
-            --int-color: #a855f7;
-            --banco-color: #f97316;
-            --daviplata-color: #e11d48;
-            --cuota-color: #22c55e;
-            --cb-color: #14b8a6;
-            --mio-color: #ec4899;
         }
 
         * { box-sizing: border-box; }
@@ -41,8 +34,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             background-color: var(--surface-color);
-            padding: 10px 20px;
+            padding: 10px 18px;
             border-radius: 10px;
             margin-bottom: 10px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -50,49 +44,74 @@
 
         .totals-group {
             display: flex;
-            gap: 15px;
+            gap: 14px;
             align-items: center;
             flex-wrap: wrap;
         }
 
         .total-container {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 700;
-            display: flex;
+            display: inline-flex;
             align-items: center;
+            white-space: nowrap;
+            line-height: 1.1;
         }
 
-        .main-total { font-size: 1.3rem; }
-        
-        .total-amount { color: var(--primary-color); margin-left: 6px; }
-        .amount-llave { color: var(--key-color); }
-        .amount-int { color: var(--int-color); }
-        .amount-banco { color: var(--banco-color); }
-        .amount-daviplata { color: var(--daviplata-color); }
-        .amount-cuota { color: var(--cuota-color); }
-        .amount-cb { color: var(--cb-color); }
-        .amount-mio { color: var(--mio-color); }
-
         .label-small {
-            font-size: 0.65rem;
-            opacity: 0.8;
+            font-size: 0.95rem;
+            font-weight: 700;
+            opacity: 0.9;
             margin-right: 4px;
             text-transform: uppercase;
+        }
+
+        .total-amount {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-left: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            background-color: #334155;
+            color: var(--text-color);
+            border: 1px solid #475569;
+            padding: 8px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            line-height: 1;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-icon:hover {
+            background-color: #475569;
+            border-color: var(--primary-color);
         }
 
         .btn-clear {
             background-color: var(--danger-color);
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 8px 14px;
             border-radius: 6px;
             cursor: pointer;
-            font-weight: 600;
-            font-size: 0.8rem;
+            font-weight: 700;
+            font-size: 0.78rem;
+            white-space: nowrap;
             transition: opacity 0.2s;
         }
 
-        .btn-clear:hover { opacity: 0.8; }
+        .btn-clear:hover { opacity: 0.85; }
 
         .main-container {
             flex: 1;
@@ -115,11 +134,14 @@
         th {
             background-color: rgba(15, 23, 42, 0.5);
             color: var(--primary-color);
-            font-size: 0.6rem;
+            font-size: 0.62rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             padding: 8px 2px;
             border-bottom: 2px solid var(--border-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         td {
@@ -157,16 +179,129 @@
         .check-red { accent-color: var(--danger-color) !important; }
         tr.row-red { background-color: var(--row-red); }
 
-        /* Check "principal" de la fila: el primero marcado */
         input[type="checkbox"].chk-primary {
             outline: 2px solid var(--primary-color);
             outline-offset: 2px;
             box-shadow: 0 0 6px var(--primary-color);
         }
 
+        /* Modal editor de columnas */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 540px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 85vh;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .col-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .col-item {
+            display: grid;
+            grid-template-columns: 1fr 48px 38px;
+            gap: 8px;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.45);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .col-item input[type="text"] {
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            text-transform: uppercase;
+        }
+
+        .col-item input[type="color"] {
+            width: 100%;
+            height: 32px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .btn-remove {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 6px;
+            height: 32px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-remove:hover { background: var(--danger-color); color: white; }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: var(--text-color);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: #22c55e;
+            color: #052e16;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
         @media (max-width: 1100px) {
             .header { flex-direction: column; gap: 10px; align-items: flex-start; }
-            .btn-clear { align-self: flex-end; }
+            .header-actions { align-self: flex-end; }
         }
 
         @media (max-width: 900px) {
@@ -178,81 +313,42 @@
 <body>
 
     <div class="header">
-        <div class="totals-group">
-            <div class="total-container main-total">
-                TOTAL: <span id="totalDisplay" class="total-amount">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">LLAVE:</span>
-                <span id="totalLlave" class="total-amount amount-llave">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">INTER:</span>
-                <span id="totalInt" class="total-amount amount-int">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">BANCO:</span>
-                <span id="totalBanco" class="total-amount amount-banco">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">DAVI:</span>
-                <span id="totalDaviplata" class="total-amount amount-daviplata">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">NEQUI:</span>
-                <span id="totalCuota" class="total-amount amount-cuota">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">CB:</span>
-                <span id="totalCB" class="total-amount amount-cb">$ 0</span>
-            </div>
-            <div class="total-container">
-                <span class="label-small">MIO:</span>
-                <span id="totalMio" class="total-amount amount-mio">$ 0</span>
-            </div>
+        <div class="totals-group" id="totalsGroup"></div>
+        <div class="header-actions">
+            <button class="btn-icon" title="Editar columnas" onclick="openColumnModal()">✏️</button>
+            <button class="btn-clear" onclick="clearAll()">LIMPIAR TABLA</button>
         </div>
-        <button class="btn-clear" onclick="clearAll()">LIMPIAR TABLA</button>
     </div>
 
     <div class="main-container">
         <table id="table1">
-            <thead>
-                <tr>
-                    <th style="width: 24%;">VALOR</th>
-                    <th>LLAVE</th>
-                    <th>INTER</th>
-                    <th>BANCO</th>
-                    <th>DAVI</th>
-                    <th>NEQUI</th>
-                    <th>CB</th>
-                    <th>MIO</th>
-                    <th style="width: 30px;">🚩</th>
-                </tr>
-            </thead>
+            <thead><tr id="thead1"></tr></thead>
             <tbody id="tbody1"></tbody>
         </table>
 
         <table id="table2">
-            <thead>
-                <tr>
-                    <th style="width: 24%;">VALOR</th>
-                    <th>LLAVE</th>
-                    <th>INTER</th>
-                    <th>BANCO</th>
-                    <th>DAVI</th>
-                    <th>NEQUI</th>
-                    <th>CB</th>
-                    <th>MIO</th>
-                    <th style="width: 30px;">🚩</th>
-                </tr>
-            </thead>
+            <thead><tr id="thead2"></tr></thead>
             <tbody id="tbody2"></tbody>
         </table>
     </div>
 
+    <!-- Modal editar columnas -->
+    <div class="modal-backdrop" id="colModal" onclick="handleBackdropClick(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Editar columnas</h2>
+                <button class="btn-secondary" onclick="addDraftColumn()">+ Añadir columna</button>
+            </div>
+            <div class="col-list" id="colList"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeColumnModal()">Cancelar</button>
+                <button class="btn-save" onclick="saveColumnChanges()">Guardar cambios</button>
+            </div>
+        </div>
+    </div>
+
     <div id="syncStatus" style="position:fixed; bottom:8px; right:12px; font-size:0.7rem; opacity:0.6; color:#f1f5f9;"></div>
 
-    <!-- FIREBASE + LOGICA DE LA TABLA (todo en un solo módulo) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
@@ -276,9 +372,19 @@
         const db = getFirestore(app);
         const tablaRef = doc(db, "tablas", "principal");
 
-        const ROWS_COUNT = 15;
-        const CAT_COUNT = 7; // 0: Llave, 1: Inter, 2: Banco, 3: Davi, 4: Nequi, 5: CB, 6: Mio
-        const RED_IDX = 7;   // Bandera roja
+        const ROWS_PER_TABLE = 15;
+        const DEFAULT_COLUMNS = [
+            { key: "pdp", label: "PDP", color: "#fbbf24" },
+            { key: "inter", label: "INTER", color: "#a855f7" },
+            { key: "banco", label: "BANCO", color: "#f97316" },
+            { key: "davi", label: "DAVI", color: "#e11d48" },
+            { key: "nequi", label: "NEQUI", color: "#22c55e" },
+            { key: "cb", label: "CB", color: "#14b8a6" },
+            { key: "mio", label: "MIO", color: "#ec4899" }
+        ];
+
+        let columns = structuredClone(DEFAULT_COLUMNS);
+        let draftColumns = [];
         const statusEl = document.getElementById('syncStatus');
         let saveTimer = null;
 
@@ -286,46 +392,111 @@
             if (statusEl) statusEl.innerText = text;
         }
 
+        function slugKey(label, index) {
+            const clean = (label || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_|_$/g, "");
+            return clean ? `${clean}_${index}` : `col_${index}_${Date.now().toString(36)}`;
+        }
+
         function init() {
-            renderRows('tbody1');
-            renderRows('tbody2');
+            buildStructure([]);
             loadFromFirebase();
         }
 
-        function renderRows(containerId) {
-            const container = document.getElementById(containerId);
-            for (let i = 0; i < ROWS_COUNT; i++) {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><input type="text" class="input-money"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk"></td>
-                    <td><input type="checkbox" class="chk check-red"></td>
+        function renderHeaderTotals() {
+            const group = document.getElementById('totalsGroup');
+            group.innerHTML = `
+                <div class="total-container">
+                    <span class="label-small" style="color:#f1f5f9;">TOTAL:</span>
+                    <span id="totalDisplay" class="total-amount" style="color:#38bdf8;">$ 0</span>
+                </div>
+            `;
+
+            columns.forEach(col => {
+                const div = document.createElement('div');
+                div.className = 'total-container';
+                div.innerHTML = `
+                    <span class="label-small" style="color:#cbd5e1;">${escapeHtml(col.label)}:</span>
+                    <span id="total_${col.key}" class="total-amount" style="color:${col.color};">$ 0</span>
                 `;
-                container.appendChild(tr);
+                group.appendChild(div);
+            });
+        }
 
-                tr._checkOrder = [];
+        function renderTableHeaders() {
+            const colsHtml = columns
+                .map(col => `<th style="color:${col.color};">${escapeHtml(col.label)}</th>`)
+                .join('');
 
-                const moneyInput = tr.querySelector('.input-money');
-                moneyInput.addEventListener('input', () => handleMoneyInput(moneyInput));
+            const headContent = `
+                <th style="width: 24%; color:#38bdf8;">VALOR</th>
+                ${colsHtml}
+                <th style="width: 30px;">🚩</th>
+            `;
+            document.getElementById('thead1').innerHTML = headContent;
+            document.getElementById('thead2').innerHTML = headContent;
+        }
 
-                const checks = tr.querySelectorAll('.chk');
-                // Los primeros 7 checks son categorías (0-6)
-                for (let c = 0; c < CAT_COUNT; c++) {
-                    checks[c].addEventListener('change', () => handleCheckChange(tr, c, checks[c]));
+        function buildStructure(existingRowsData) {
+            renderHeaderTotals();
+            renderTableHeaders();
+
+            ['tbody1', 'tbody2'].forEach((tbodyId, tIdx) => {
+                const tbody = document.getElementById(tbodyId);
+                tbody.innerHTML = '';
+
+                for (let r = 0; r < ROWS_PER_TABLE; r++) {
+                    const globalIdx = tIdx * ROWS_PER_TABLE + r;
+                    const rowData = existingRowsData[globalIdx] || {};
+                    const tr = document.createElement('tr');
+
+                    const checksHtml = columns.map(col => {
+                        const checked = !!(rowData.checksByKey && rowData.checksByKey[col.key]);
+                        return `<td><input type="checkbox" class="chk-cat" data-key="${col.key}" ${checked ? 'checked' : ''}></td>`;
+                    }).join('');
+
+                    const isRed = !!rowData.isRed;
+                    if (isRed) tr.classList.add('row-red');
+
+                    tr.innerHTML = `
+                        <td><input type="text" class="input-money" value="${escapeHtml(rowData.money || '')}"></td>
+                        ${checksHtml}
+                        <td><input type="checkbox" class="chk-red check-red" ${isRed ? 'checked' : ''}></td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    const validKeys = new Set(columns.map(c => c.key));
+                    const savedOrder = Array.isArray(rowData.orderKeys)
+                        ? rowData.orderKeys.filter(k => validKeys.has(k) && rowData.checksByKey?.[k])
+                        : [];
+
+                    tr._checkOrder = savedOrder.length
+                        ? savedOrder
+                        : columns.filter(c => rowData.checksByKey?.[c.key]).map(c => c.key);
+
+                    const moneyInput = tr.querySelector('.input-money');
+                    moneyInput.addEventListener('input', () => handleMoneyInput(moneyInput));
+
+                    tr.querySelectorAll('.chk-cat').forEach(chk => {
+                        chk.addEventListener('change', () => handleCheckChange(tr, chk.dataset.key, chk.checked));
+                    });
+
+                    const redChk = tr.querySelector('.chk-red');
+                    redChk.addEventListener('change', () => handleRedRow(redChk));
+
+                    updatePrimaryHighlight(tr);
                 }
-                // El octavo check (índice 7) es la fila roja (bandera)
-                checks[RED_IDX].addEventListener('change', () => handleRedRow(checks[RED_IDX]));
-            }
+            });
+
+            updateTotal();
         }
 
         function handleMoneyInput(input) {
-            let val = input.value.replace(/\D/g, "");
+            const val = input.value.replace(/\D/g, "");
             input.value = val ? new Intl.NumberFormat('es-CO').format(val) : "";
             updateTotal();
             saveAll();
@@ -338,89 +509,79 @@
             saveNow();
         }
 
-        function handleCheckChange(tr, idx, checkbox) {
+        function handleCheckChange(tr, key, checked) {
             if (!tr._checkOrder) tr._checkOrder = [];
-
-            if (checkbox.checked) {
-                if (!tr._checkOrder.includes(idx)) tr._checkOrder.push(idx);
+            if (checked) {
+                if (!tr._checkOrder.includes(key)) tr._checkOrder.push(key);
             } else {
-                tr._checkOrder = tr._checkOrder.filter(i => i !== idx);
+                tr._checkOrder = tr._checkOrder.filter(k => k !== key);
             }
-
             updatePrimaryHighlight(tr);
             updateTotal();
             saveNow();
         }
 
-        // Resalta visualmente el check "principal" (el primero marcado) de la fila.
         function updatePrimaryHighlight(tr) {
-            const checks = tr.querySelectorAll('.chk');
-            const primaryIdx = (tr._checkOrder && tr._checkOrder.length > 0) ? tr._checkOrder[0] : null;
-            for (let c = 0; c < CAT_COUNT; c++) {
-                checks[c].classList.toggle('chk-primary', c === primaryIdx);
-            }
-        }
-
-        function rebuildCheckOrder(tr) {
-            const checks = tr.querySelectorAll('.chk');
-            const order = [];
-            for (let c = 0; c < CAT_COUNT; c++) {
-                if (checks[c].checked) order.push(c);
-            }
-            tr._checkOrder = order;
-            updatePrimaryHighlight(tr);
+            const primaryKey = (tr._checkOrder && tr._checkOrder.length > 0) ? tr._checkOrder[0] : null;
+            tr.querySelectorAll('.chk-cat').forEach(chk => {
+                chk.classList.toggle('chk-primary', chk.dataset.key === primaryKey);
+            });
         }
 
         function updateTotal() {
             let totalGeneral = 0;
-            let totalLlave = 0;
-            let totalInt = 0;
-            let totalBanco = 0;
-            let totalDaviplata = 0;
-            let totalCuota = 0;
-            let totalCB = 0;
-            let totalMio = 0;
+            const totalsByKey = Object.fromEntries(columns.map(c => [c.key, 0]));
 
             document.querySelectorAll('tbody tr').forEach(tr => {
                 const moneyStr = tr.querySelector('.input-money').value;
-                const valor = parseInt(moneyStr.replace(/\./g, "")) || 0;
-                const checks = tr.querySelectorAll('.chk');
-
-                const isRed = checks[RED_IDX].checked;
+                const valor = parseInt(moneyStr.replace(/\./g, ""), 10) || 0;
+                const isRed = tr.querySelector('.chk-red').checked;
 
                 if (!isRed) {
                     totalGeneral += valor;
-                    // Suma el valor en TODAS las categorías marcadas (principal y secundarias)
-                    if (checks[0].checked) totalLlave += valor;
-                    if (checks[1].checked) totalInt += valor;
-                    if (checks[2].checked) totalBanco += valor;
-                    if (checks[3].checked) totalDaviplata += valor;
-                    if (checks[4].checked) totalCuota += valor;
-                    if (checks[5].checked) totalCB += valor;
-                    if (checks[6].checked) totalMio += valor;
+                    tr.querySelectorAll('.chk-cat').forEach(chk => {
+                        if (chk.checked && chk.dataset.key in totalsByKey) {
+                            totalsByKey[chk.dataset.key] += valor;
+                        }
+                    });
                 }
             });
 
             const formatter = new Intl.NumberFormat('es-CO');
-            document.getElementById('totalDisplay').innerText = "$ " + formatter.format(totalGeneral);
-            document.getElementById('totalLlave').innerText = "$ " + formatter.format(totalLlave);
-            document.getElementById('totalInt').innerText = "$ " + formatter.format(totalInt);
-            document.getElementById('totalBanco').innerText = "$ " + formatter.format(totalBanco);
-            document.getElementById('totalDaviplata').innerText = "$ " + formatter.format(totalDaviplata);
-            document.getElementById('totalCuota').innerText = "$ " + formatter.format(totalCuota);
-            document.getElementById('totalCB').innerText = "$ " + formatter.format(totalCB);
-            document.getElementById('totalMio').innerText = "$ " + formatter.format(totalMio);
+            const totalEl = document.getElementById('totalDisplay');
+            if (totalEl) totalEl.innerText = "$ " + formatter.format(totalGeneral);
+
+            columns.forEach(col => {
+                const el = document.getElementById(`total_${col.key}`);
+                if (el) el.innerText = "$ " + formatter.format(totalsByKey[col.key] || 0);
+            });
         }
 
-        function collectData() {
-            const allData = [];
+        function collectRowsData() {
+            const rows = [];
             document.querySelectorAll('tbody tr').forEach(tr => {
                 const money = tr.querySelector('.input-money').value;
-                const checks = Array.from(tr.querySelectorAll('.chk')).map(c => c.checked);
-                const order = tr._checkOrder || [];
-                allData.push({ money, checks, order });
+                const isRed = tr.querySelector('.chk-red').checked;
+                const checksByKey = {};
+                tr.querySelectorAll('.chk-cat').forEach(chk => {
+                    checksByKey[chk.dataset.key] = chk.checked;
+                });
+                rows.push({
+                    money,
+                    isRed,
+                    checksByKey,
+                    orderKeys: tr._checkOrder || []
+                });
             });
-            return allData;
+            return rows;
+        }
+
+        function buildPayload() {
+            return {
+                columns,
+                rows: collectRowsData(),
+                actualizado: new Date().toISOString()
+            };
         }
 
         function saveAll() {
@@ -428,10 +589,7 @@
             clearTimeout(saveTimer);
             saveTimer = setTimeout(async () => {
                 try {
-                    await setDoc(tablaRef, {
-                        rows: collectData(),
-                        actualizado: new Date().toISOString()
-                    });
+                    await setDoc(tablaRef, buildPayload());
                     setStatus('Guardado ✓');
                 } catch (err) {
                     console.error('Error guardando en Firebase:', err);
@@ -444,10 +602,7 @@
             setStatus('Guardando...');
             clearTimeout(saveTimer);
             try {
-                await setDoc(tablaRef, {
-                    rows: collectData(),
-                    actualizado: new Date().toISOString()
-                });
+                await setDoc(tablaRef, buildPayload());
                 setStatus('Guardado ✓');
             } catch (err) {
                 console.error('Error guardando en Firebase:', err);
@@ -455,44 +610,46 @@
             }
         }
 
+        function normalizeLegacyRows(rawRows, loadedCols) {
+            return (rawRows || []).map(item => {
+                if (item && item.checksByKey) {
+                    return {
+                        money: item.money || "",
+                        isRed: !!item.isRed,
+                        checksByKey: item.checksByKey,
+                        orderKeys: Array.isArray(item.orderKeys) ? item.orderKeys : []
+                    };
+                }
+                const checks = Array.isArray(item?.checks) ? item.checks : [];
+                const isRed = checks.length === 6 ? !!checks[5] : !!checks[7];
+                const checksByKey = {};
+                loadedCols.forEach((col, idx) => {
+                    checksByKey[col.key] = !!checks[idx];
+                });
+                const orderKeys = Array.isArray(item?.order)
+                    ? item.order.map(i => loadedCols[i]?.key).filter(Boolean)
+                    : [];
+                return { money: item?.money || "", isRed, checksByKey, orderKeys };
+            });
+        }
+
         async function loadFromFirebase() {
             setStatus('Cargando...');
             try {
                 const snap = await getDoc(tablaRef);
                 if (snap.exists()) {
-                    const data = snap.data().rows || [];
-                    const rows = document.querySelectorAll('tbody tr');
-
-                    data.forEach((item, index) => {
-                        if (rows[index]) {
-                            const tr = rows[index];
-                            tr.querySelector('.input-money').value = item.money || "";
-                            const checks = tr.querySelectorAll('.chk');
-                            if (item.checks) {
-                                // Compatibilidad con datos antiguos (6 checks: 5 categorías + bandera roja)
-                                if (item.checks.length === 6) {
-                                    for (let i = 0; i < 5; i++) {
-                                        if (checks[i]) checks[i].checked = !!item.checks[i];
-                                    }
-                                    checks[RED_IDX].checked = !!item.checks[5];
-                                    if (item.checks[5]) tr.classList.add('row-red');
-                                } else {
-                                    item.checks.forEach((isChecked, i) => {
-                                        if (checks[i]) {
-                                            checks[i].checked = isChecked;
-                                            if (i === RED_IDX && isChecked) tr.classList.add('row-red');
-                                        }
-                                    });
-                                }
-                            }
-                            if (item.order && item.order.length > 0) {
-                                tr._checkOrder = item.order.filter(i => i < CAT_COUNT && checks[i] && checks[i].checked);
-                                updatePrimaryHighlight(tr);
-                            } else {
-                                rebuildCheckOrder(tr);
-                            }
-                        }
-                    });
+                    const data = snap.data();
+                    if (Array.isArray(data.columns) && data.columns.length > 0) {
+                        columns = data.columns.map((c, idx) => ({
+                            key: c.key || slugKey(c.label, idx),
+                            label: (c.label || `COL ${idx + 1}`).toUpperCase(),
+                            color: c.color || "#38bdf8"
+                        }));
+                    } else {
+                        columns = structuredClone(DEFAULT_COLUMNS);
+                    }
+                    const normalizedRows = normalizeLegacyRows(data.rows, columns);
+                    buildStructure(normalizedRows);
                     setStatus('Datos cargados de Firebase');
                 } else {
                     setStatus('Sin datos previos en Firebase');
@@ -501,21 +658,99 @@
                 console.error('Error cargando de Firebase:', err);
                 setStatus('Error al cargar');
             }
-            updateTotal();
         }
+
+        // Editor de columnas
+        window.openColumnModal = function () {
+            draftColumns = structuredClone(columns);
+            renderDraftColumns();
+            document.getElementById('colModal').classList.add('open');
+        };
+
+        window.closeColumnModal = function () {
+            document.getElementById('colModal').classList.remove('open');
+        };
+
+        window.handleBackdropClick = function (e) {
+            if (e.target.id === 'colModal') closeColumnModal();
+        };
+
+        function renderDraftColumns() {
+            const list = document.getElementById('colList');
+            list.innerHTML = '';
+
+            draftColumns.forEach((col, idx) => {
+                const div = document.createElement('div');
+                div.className = 'col-item';
+                div.innerHTML = `
+                    <input type="text" value="${escapeHtml(col.label)}" placeholder="Nombre columna" oninput="updateDraftLabel(${idx}, this.value)">
+                    <input type="color" value="${col.color}" oninput="updateDraftColor(${idx}, this.value)">
+                    <button class="btn-remove" title="Eliminar columna" onclick="removeDraftColumn(${idx})">✕</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        window.updateDraftLabel = function (idx, val) {
+            draftColumns[idx].label = val;
+        };
+
+        window.updateDraftColor = function (idx, val) {
+            draftColumns[idx].color = val;
+        };
+
+        window.addDraftColumn = function () {
+            const n = draftColumns.length + 1;
+            const palette = ["#06b6d4", "#84cc16", "#f43f5e", "#8b5cf6", "#eab308"];
+            draftColumns.push({
+                key: `custom_${Date.now().toString(36)}_${n}`,
+                label: `NUEVA ${n}`,
+                color: palette[n % palette.length]
+            });
+            renderDraftColumns();
+        };
+
+        window.removeDraftColumn = function (idx) {
+            if (draftColumns.length <= 1) {
+                alert("Debe quedar al menos una columna.");
+                return;
+            }
+            draftColumns.splice(idx, 1);
+            renderDraftColumns();
+        };
+
+        window.saveColumnChanges = async function () {
+            const cleaned = draftColumns
+                .map((c, idx) => {
+                    const label = (c.label || "").trim().toUpperCase() || `COL ${idx + 1}`;
+                    return {
+                        key: c.key || slugKey(label, idx),
+                        label,
+                        color: c.color || "#38bdf8"
+                    };
+                });
+
+            if (cleaned.length === 0) return;
+
+            const currentRows = collectRowsData();
+            columns = cleaned;
+            buildStructure(currentRows);
+            closeColumnModal();
+            await saveNow();
+        };
 
         window.clearAll = async function () {
             if (confirm("¿Estás seguro de borrar todos los datos? Esto también los borrará en Firebase.")) {
                 document.querySelectorAll('tbody tr').forEach(tr => {
                     tr.querySelector('.input-money').value = "";
-                    tr.querySelectorAll('.chk').forEach(c => c.checked = false);
+                    tr.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
                     tr.classList.remove('row-red');
                     tr._checkOrder = [];
                     updatePrimaryHighlight(tr);
                 });
                 updateTotal();
                 try {
-                    await setDoc(tablaRef, { rows: collectData(), actualizado: new Date().toISOString() });
+                    await setDoc(tablaRef, buildPayload());
                     setStatus('Tabla borrada');
                 } catch (err) {
                     console.error('Error borrando en Firebase:', err);
@@ -523,6 +758,14 @@
                 }
             }
         };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
         init();
     </script>
