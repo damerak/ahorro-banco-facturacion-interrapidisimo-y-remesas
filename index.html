@@ -24,17 +24,26 @@
         }
 
         /* BARRA DE NAVEGACIÓN */
-        nav {
+        .nav-wrapper {
             background-color: var(--white);
             display: flex;
+            align-items: center;
             justify-content: center;
+            border-bottom: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 20;
+        }
+
+        nav {
+            display: flex;
+            justify-content: flex-start;
             gap: 2px;
             padding: 8px 5px;
-            border-bottom: 1px solid #ddd;
             flex-wrap: nowrap; /* Mantiene todo en una fila */
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
             overflow-x: auto; /* Permite scroll horizontal si el espacio es muy pequeño */
             scrollbar-width: none; /* Oculta scroll en Firefox */
+            max-width: 100%;
         }
 
         nav::-webkit-scrollbar {
@@ -68,6 +77,93 @@
             color: white;
         }
 
+        .eye-btn {
+            padding: 8px 10px;
+            margin-left: 4px;
+            margin-right: 6px;
+            border: 1px solid #dadce0;
+            background: #f8f9fa;
+            color: #5f6368;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .eye-btn:hover,
+        .eye-btn.open {
+            background-color: #e8f0fe;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* POPOVER DE VISIBILIDAD */
+        .visibility-popover {
+            display: none;
+            position: fixed;
+            top: 54px;
+            right: 12px;
+            width: 230px;
+            background: var(--white);
+            border: 1px solid #dadce0;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+            padding: 10px;
+            z-index: 100;
+        }
+
+        .visibility-popover.open {
+            display: block;
+        }
+
+        .visibility-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--dark);
+            padding-bottom: 8px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .visibility-reset {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .visibility-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 6px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #3c4043;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .visibility-item:hover {
+            background: #f1f3f4;
+        }
+
+        .visibility-item input {
+            accent-color: var(--primary);
+            cursor: pointer;
+            margin: 0;
+        }
+
         /* CONTENEDOR DE CONTENIDO */
         #main-container {
             flex: 1;
@@ -83,42 +179,171 @@
             display: block;
         }
 
+        #empty-notice {
+            display: none;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            color: #5f6368;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
         @media print {
-            nav { display: none !important; }
+            .nav-wrapper, .visibility-popover { display: none !important; }
         }
     </style>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
 
-<nav id="main-nav">
-    <button class="nav-btn" onclick="loadPage('facturacion.html', this)">📄 Ventas</button>
-    <button class="nav-btn active" onclick="loadPage('banco.html', this)">🏦 Banco</button>
-    <button class="nav-btn" onclick="loadPage('remesas.html', this)">💸 Remesas</button>
-    <button class="nav-btn" onclick="loadPage('interrapidisimo.html', this)">🚚 Mensajeria</button>
-    <button class="nav-btn" onclick="loadPage('ahorro.html', this)">💰 Ahorro</button>
-    <button class="nav-btn" onclick="loadPage('misprestamos.html', this)">🤝 Préstamos</button>
-    <button class="nav-btn" onclick="loadPage('nequi.html', this)">📲 Billeteras</button>
-    <button class="nav-btn" onclick="loadPage('gastos.html', this)">📉 Gastos</button>
-    <button class="nav-btn" onclick="loadPage('cuentas.html', this)">📊 Cuentas</button>
-</nav>
+<div class="nav-wrapper">
+    <nav id="main-nav">
+        <button class="nav-btn" data-url="facturacion.html" onclick="loadPage('facturacion.html', this)">📄 Ventas</button>
+        <button class="nav-btn active" data-url="banco.html" onclick="loadPage('banco.html', this)">🏦 Banco</button>
+        <button class="nav-btn" data-url="remesas.html" onclick="loadPage('remesas.html', this)">💸 Remesas</button>
+        <button class="nav-btn" data-url="interrapidisimo.html" onclick="loadPage('interrapidisimo.html', this)">🚚 Mensajeria</button>
+        <button class="nav-btn" data-url="ahorro.html" onclick="loadPage('ahorro.html', this)">💰 Ahorro</button>
+        <button class="nav-btn" data-url="misprestamos.html" onclick="loadPage('misprestamos.html', this)">🤝 Préstamos</button>
+        <button class="nav-btn" data-url="nequi.html" onclick="loadPage('nequi.html', this)">📲 Billeteras</button>
+        <button class="nav-btn" data-url="gastos.html" onclick="loadPage('gastos.html', this)">📉 Gastos</button>
+        <button class="nav-btn" data-url="cuentas.html" onclick="loadPage('cuentas.html', this)">📊 Cuentas</button>
+    </nav>
+    <button type="button" id="eyeToggleBtn" class="eye-btn" title="Mostrar u ocultar secciones" onclick="toggleVisibilityMenu(event)">👁️</button>
+</div>
+
+<div id="visibilityPopover" class="visibility-popover" onclick="event.stopPropagation()">
+    <div class="visibility-header">
+        <span>Secciones visibles</span>
+        <button type="button" class="visibility-reset" onclick="showAllSections()">Mostrar todas</button>
+    </div>
+    <div id="visibilityList"></div>
+</div>
 
 <div id="main-container">
     <iframe id="content-frame" src="banco.html"></iframe>
+    <div id="empty-notice">Todas las secciones están ocultas. Usa el botón 👁️ para mostrar alguna.</div>
 </div>
 
 <script>
+    const STORAGE_KEY = 'irusaga_nav_visibility_v1';
+
+    function getNavButtons() {
+        return Array.from(document.querySelectorAll('#main-nav .nav-btn'));
+    }
+
+    function loadVisibility() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function saveVisibility(state) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+    }
+
     function loadPage(url, btn) {
+        if (btn && btn.style.display === 'none') return;
         const frame = document.getElementById('content-frame');
+        const notice = document.getElementById('empty-notice');
+        frame.style.display = 'block';
+        notice.style.display = 'none';
         frame.src = url;
 
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        getNavButtons().forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
     }
+
+    function applyVisibility(state) {
+        const buttons = getNavButtons();
+        const frame = document.getElementById('content-frame');
+        const notice = document.getElementById('empty-notice');
+
+        buttons.forEach(btn => {
+            const url = btn.dataset.url;
+            const visible = state[url] !== false;
+            btn.style.display = visible ? 'flex' : 'none';
+        });
+
+        const visibleButtons = buttons.filter(b => b.style.display !== 'none');
+        const activeBtn = buttons.find(b => b.classList.contains('active'));
+
+        if (visibleButtons.length === 0) {
+            frame.removeAttribute('src');
+            frame.style.display = 'none';
+            notice.style.display = 'flex';
+            buttons.forEach(b => b.classList.remove('active'));
+        } else if (!activeBtn || activeBtn.style.display === 'none') {
+            const firstVisible = visibleButtons[0];
+            loadPage(firstVisible.dataset.url, firstVisible);
+        }
+    }
+
+    function buildVisibilityMenu() {
+        const list = document.getElementById('visibilityList');
+        const state = loadVisibility();
+        list.innerHTML = '';
+
+        getNavButtons().forEach(btn => {
+            const url = btn.dataset.url;
+            const labelText = btn.textContent.trim();
+
+            const row = document.createElement('label');
+            row.className = 'visibility-item';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = state[url] !== false;
+            checkbox.addEventListener('change', () => {
+                const nextState = loadVisibility();
+                nextState[url] = checkbox.checked;
+                saveVisibility(nextState);
+                applyVisibility(nextState);
+            });
+
+            const span = document.createElement('span');
+            span.textContent = labelText;
+
+            row.appendChild(checkbox);
+            row.appendChild(span);
+            list.appendChild(row);
+        });
+    }
+
+    function toggleVisibilityMenu(event) {
+        event.stopPropagation();
+        const popover = document.getElementById('visibilityPopover');
+        const eyeBtn = document.getElementById('eyeToggleBtn');
+        const isOpen = popover.classList.toggle('open');
+        eyeBtn.classList.toggle('open', isOpen);
+    }
+
+    function showAllSections() {
+        const nextState = {};
+        getNavButtons().forEach(btn => {
+            nextState[btn.dataset.url] = true;
+        });
+        saveVisibility(nextState);
+        buildVisibilityMenu();
+        applyVisibility(nextState);
+    }
+
+    document.addEventListener('click', () => {
+        document.getElementById('visibilityPopover').classList.remove('open');
+        document.getElementById('eyeToggleBtn').classList.remove('open');
+    });
 
     document.getElementById('content-frame').onerror = function() {
         alert("Error al cargar el módulo. Verifica la conexión o el archivo.");
     };
+
+    buildVisibilityMenu();
+    applyVisibility(loadVisibility());
 </script>
 
 </body>
