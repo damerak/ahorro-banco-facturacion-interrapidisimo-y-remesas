@@ -58,9 +58,36 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         
         .main-control-section summary::-webkit-details-marker { display: none; }
+
+        .summary-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-copy-prev {
+            display: none;
+            background: rgba(124, 77, 255, 0.15);
+            color: var(--accent-hover);
+            border: 1px solid var(--accent);
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-copy-prev:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
 
         .month-picker select {
             background: var(--accent);
@@ -241,7 +268,12 @@
                         <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
                     </select>
                 </div>
-                <span style="font-size: 0.7rem; color: var(--text-dim); font-weight: 800;">VER BALANCE ▼</span>
+                <div class="summary-right">
+                    <button type="button" id="btnCopyPrev" class="btn-copy-prev" onclick="event.stopPropagation(); copyFromPrevMonth();">
+                        Traer mes anterior
+                    </button>
+                    <span style="font-size: 0.7rem; color: var(--text-dim); font-weight: 800;">VER BALANCE ▼</span>
+                </div>
             </summary>
             
             <div class="summary-content">
@@ -334,6 +366,11 @@
     // Documento propio para este dashboard, dentro del mismo proyecto de Firebase.
     const gastosRef = doc(db, "tablas", "gastos");
 
+    const MONTHS = [
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
     let dbData = {};
     let lastMonth = "";
     const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 });
@@ -342,6 +379,51 @@
 
     function setStatus(text) {
         if (statusEl) statusEl.innerText = text;
+    }
+
+    function getPrevMonth(m) {
+        const idx = MONTHS.indexOf(m);
+        if (idx === -1) return null;
+        return MONTHS[(idx - 1 + MONTHS.length) % MONTHS.length];
+    }
+
+    function updateCopyButton() {
+        const btn = document.getElementById('btnCopyPrev');
+        if (!btn) return;
+        const m = document.getElementById('monthSelector').value;
+        const currentHasItems =
+            document.querySelectorAll('#items-casa .item-row').length > 0 ||
+            document.querySelectorAll('#items-local .item-row').length > 0;
+
+        if (currentHasItems) {
+            btn.style.display = 'none';
+            return;
+        }
+
+        const prevM = getPrevMonth(m);
+        const prevData = prevM ? dbData[prevM] : null;
+        const prevHasItems = prevData && (
+            (Array.isArray(prevData.casa) && prevData.casa.length > 0) ||
+            (Array.isArray(prevData.local) && prevData.local.length > 0)
+        );
+
+        if (prevHasItems) {
+            btn.innerText = `Traer de ${prevM}`;
+            btn.style.display = 'inline-block';
+        } else {
+            btn.style.display = 'none';
+        }
+    }
+
+    function copyFromPrevMonth() {
+        const m = document.getElementById('monthSelector').value;
+        const prevM = getPrevMonth(m);
+        const prevData = prevM ? dbData[prevM] : null;
+        if (!prevData) return;
+
+        (prevData.casa || []).forEach(i => addItem('casa', i.n, i.q, i.p, false));
+        (prevData.local || []).forEach(i => addItem('local', i.n, i.q, i.p, false));
+        calculate();
     }
 
     function changeMonth() { loadMonthData(document.getElementById('monthSelector').value); }
@@ -389,6 +471,7 @@
 
         document.getElementById('sum-casa').innerText = currency.format(totalCasa);
         document.getElementById('sum-local').innerText = currency.format(totalLocal);
+        updateCopyButton();
         save();
     }
 
@@ -451,8 +534,8 @@
         if (data) {
             document.getElementById('income1').value = data.i1 || "";
             document.getElementById('income2').value = data.i2 || "";
-            data.casa.forEach(i => addItem('casa', i.n, i.q, i.p, i.c));
-            data.local.forEach(i => addItem('local', i.n, i.q, i.p, i.c));
+            (data.casa || []).forEach(i => addItem('casa', i.n, i.q, i.p, i.c));
+            (data.local || []).forEach(i => addItem('local', i.n, i.q, i.p, i.c));
         } else {
             document.getElementById('income1').value = "";
             document.getElementById('income2').value = "";
@@ -488,6 +571,7 @@
     window.toggleCheck = toggleCheck;
     window.calculate = calculate;
     window.save = save;
+    window.copyFromPrevMonth = copyFromPrevMonth;
 
     window.onload = init;
 </script>
