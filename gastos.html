@@ -64,6 +64,39 @@
         
         .main-control-section summary::-webkit-details-marker { display: none; }
 
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .year-picker select {
+            background: var(--input-bg);
+            color: white;
+            border: 1px solid var(--accent);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            min-width: 105px;
+            text-align: center;
+        }
+
+        .month-picker select {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            min-width: 160px;
+            text-align: center;
+        }
+
         .summary-right {
             display: flex;
             align-items: center;
@@ -87,19 +120,6 @@
         .btn-copy-prev:hover {
             background: var(--accent);
             color: #ffffff;
-        }
-
-        .month-picker select {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            font-size: 1rem;
-            min-width: 160px;
-            text-align: center;
         }
 
         .summary-content {
@@ -260,13 +280,18 @@
     <div class="main-control-section">
         <details id="det-main-summary">
             <summary>
-                <div class="month-picker" onclick="event.stopPropagation()">
-                    <select id="monthSelector" onchange="changeMonth()">
-                        <option>Enero</option><option>Febrero</option><option>Marzo</option>
-                        <option>Abril</option><option>Mayo</option><option>Junio</option>
-                        <option>Julio</option><option>Agosto</option><option>Septiembre</option>
-                        <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
-                    </select>
+                <div class="date-picker" onclick="event.stopPropagation()">
+                    <div class="year-picker">
+                        <select id="yearSelector" onchange="changePeriod()"></select>
+                    </div>
+                    <div class="month-picker">
+                        <select id="monthSelector" onchange="changePeriod()">
+                            <option>Enero</option><option>Febrero</option><option>Marzo</option>
+                            <option>Abril</option><option>Mayo</option><option>Junio</option>
+                            <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+                            <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="summary-right">
                     <button type="button" id="btnCopyPrev" class="btn-copy-prev" onclick="event.stopPropagation(); copyFromPrevMonth();">
@@ -366,13 +391,15 @@
     // Documento propio para este dashboard, dentro del mismo proyecto de Firebase.
     const gastosRef = doc(db, "tablas", "gastos");
 
+    const BASE_YEAR = 2026;
     const MONTHS = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
     ];
 
     let dbData = {};
-    let lastMonth = "";
+    let lastYear = String(BASE_YEAR);
+    let lastMonth = "Enero";
     const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 });
     const statusEl = document.getElementById('syncStatus');
     let saveTimer = null;
@@ -381,16 +408,62 @@
         if (statusEl) statusEl.innerText = text;
     }
 
-    function getPrevMonth(m) {
-        const idx = MONTHS.indexOf(m);
+    function periodKey(year, month) {
+        const idx = MONTHS.indexOf(month);
+        const mm = String((idx === -1 ? 0 : idx) + 1).padStart(2, '0');
+        return `${year}-${mm}`;
+    }
+
+    function getPeriodData(year, month) {
+        const key = periodKey(year, month);
+        if (dbData[key]) return dbData[key];
+        // Compatibilidad con formato antiguo solo por nombre de mes en 2026
+        if (String(year) === String(BASE_YEAR) && dbData[month]) return dbData[month];
+        return null;
+    }
+
+    function getPrevPeriod(year, month) {
+        const y = Number(year);
+        const idx = MONTHS.indexOf(month);
         if (idx === -1) return null;
-        return MONTHS[(idx - 1 + MONTHS.length) % MONTHS.length];
+        if (idx === 0) {
+            return { year: y - 1, month: MONTHS[MONTHS.length - 1] };
+        }
+        return { year: y, month: MONTHS[idx - 1] };
+    }
+
+    function populateYears(selectedYear = BASE_YEAR) {
+        const yearSelect = document.getElementById('yearSelector');
+        let maxYear = Math.max(BASE_YEAR, Number(selectedYear) || BASE_YEAR);
+
+        Object.keys(dbData || {}).forEach(k => {
+            const match = /^(\d{4})-\d{2}$/.exec(k);
+            if (match) {
+                const y = Number(match[1]);
+                if (y > maxYear) maxYear = y;
+            }
+        });
+
+        // Dejar siempre al menos un año extra hacia adelante para facilitar avanzar
+        maxYear = Math.max(maxYear, BASE_YEAR + 1);
+
+        const prevVal = String(selectedYear);
+        yearSelect.innerHTML = "";
+        for (let y = BASE_YEAR; y <= maxYear; y++) {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = String(y);
+            yearSelect.appendChild(opt);
+        }
+        yearSelect.value = yearSelect.querySelector(`option[value="${prevVal}"]`) ? prevVal : String(BASE_YEAR);
     }
 
     function updateCopyButton() {
         const btn = document.getElementById('btnCopyPrev');
         if (!btn) return;
+        const y = document.getElementById('yearSelector').value;
         const m = document.getElementById('monthSelector').value;
+
         const currentHasItems =
             document.querySelectorAll('#items-casa .item-row').length > 0 ||
             document.querySelectorAll('#items-local .item-row').length > 0;
@@ -400,15 +473,15 @@
             return;
         }
 
-        const prevM = getPrevMonth(m);
-        const prevData = prevM ? dbData[prevM] : null;
+        const prev = getPrevPeriod(y, m);
+        const prevData = prev ? getPeriodData(prev.year, prev.month) : null;
         const prevHasItems = prevData && (
             (Array.isArray(prevData.casa) && prevData.casa.length > 0) ||
             (Array.isArray(prevData.local) && prevData.local.length > 0)
         );
 
         if (prevHasItems) {
-            btn.innerText = `Traer de ${prevM}`;
+            btn.innerText = `Traer de ${prev.month} ${prev.year}`;
             btn.style.display = 'inline-block';
         } else {
             btn.style.display = 'none';
@@ -416,9 +489,10 @@
     }
 
     function copyFromPrevMonth() {
+        const y = document.getElementById('yearSelector').value;
         const m = document.getElementById('monthSelector').value;
-        const prevM = getPrevMonth(m);
-        const prevData = prevM ? dbData[prevM] : null;
+        const prev = getPrevPeriod(y, m);
+        const prevData = prev ? getPeriodData(prev.year, prev.month) : null;
         if (!prevData) return;
 
         (prevData.casa || []).forEach(i => addItem('casa', i.n, i.q, i.p, false));
@@ -426,7 +500,12 @@
         calculate();
     }
 
-    function changeMonth() { loadMonthData(document.getElementById('monthSelector').value); }
+    function changePeriod() {
+        const y = document.getElementById('yearSelector').value;
+        const m = document.getElementById('monthSelector').value;
+        populateYears(y);
+        loadPeriodData(y, m);
+    }
 
     function formatAndCalc(input) {
         let val = input.value.replace(/\D/g, "");
@@ -492,13 +571,19 @@
     // Guardado automático en Firebase con un pequeño retraso (debounce)
     // para no disparar una escritura por cada tecla presionada.
     function save() {
+        const y = document.getElementById('yearSelector').value;
         const m = document.getElementById('monthSelector').value;
-        dbData[m] = {
+        const key = periodKey(y, m);
+
+        dbData[key] = {
+            year: Number(y),
+            month: m,
             i1: document.getElementById('income1').value,
             i2: document.getElementById('income2').value,
             casa: grab('casa'),
             local: grab('local')
         };
+        lastYear = String(y);
         lastMonth = m;
 
         setStatus('Guardando...');
@@ -507,6 +592,7 @@
             try {
                 await setDoc(gastosRef, {
                     dbData,
+                    lastYear,
                     lastMonth,
                     actualizado: new Date().toISOString()
                 });
@@ -527,10 +613,10 @@
         }));
     }
 
-    function loadMonthData(m) {
+    function loadPeriodData(y, m) {
         document.getElementById('items-casa').innerHTML = "";
         document.getElementById('items-local').innerHTML = "";
-        const data = dbData[m];
+        const data = getPeriodData(y, m);
         if (data) {
             document.getElementById('income1').value = data.i1 || "";
             document.getElementById('income2').value = data.i2 || "";
@@ -544,13 +630,18 @@
     }
 
     async function init() {
+        populateYears(BASE_YEAR);
         setStatus('Cargando...');
         try {
             const snap = await getDoc(gastosRef);
             if (snap.exists()) {
                 const data = snap.data();
                 dbData = data.dbData || {};
-                if (data.lastMonth) document.getElementById('monthSelector').value = data.lastMonth;
+                if (data.lastYear) lastYear = String(Math.max(BASE_YEAR, Number(data.lastYear) || BASE_YEAR));
+                if (data.lastMonth && MONTHS.includes(data.lastMonth)) lastMonth = data.lastMonth;
+                populateYears(lastYear);
+                document.getElementById('yearSelector').value = lastYear;
+                document.getElementById('monthSelector').value = lastMonth;
                 setStatus('Datos cargados de Firebase');
             } else {
                 setStatus('Sin datos previos en Firebase');
@@ -559,13 +650,15 @@
             console.error('Error cargando de Firebase:', err);
             setStatus('Error al cargar');
         }
-        loadMonthData(document.getElementById('monthSelector').value);
+        const y = document.getElementById('yearSelector').value;
+        const m = document.getElementById('monthSelector').value;
+        loadPeriodData(y, m);
     }
 
     // Exponer al scope global las funciones usadas por los atributos
     // inline (oninput/onclick/onchange) del HTML, ya que este script
     // es un módulo y sus funciones no son globales por defecto.
-    window.changeMonth = changeMonth;
+    window.changePeriod = changePeriod;
     window.formatAndCalc = formatAndCalc;
     window.addItem = addItem;
     window.toggleCheck = toggleCheck;
