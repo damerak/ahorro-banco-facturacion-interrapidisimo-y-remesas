@@ -85,6 +85,7 @@
         
         .col-cant { width: 45px; }
         .col-total { width: 50px; background-color: #f0f0f0; }
+        .col-sum-mc { width: 95px; background-color: #e8f5e9; color: #1b5e20; padding: 0 5px !important; text-align: right !important; }
 
         #view-inter .small-input { 
             width: 100%; height: 100%; border: none; text-align: center; 
@@ -322,10 +323,17 @@
             const dateKey = row.getAttribute('data-date');
             const menVal = cleanDotsInter(row.querySelector('.men-input').value);
             const carVal = cleanDotsInter(row.querySelector('.car-input').value);
+            const totalMC = (parseInt(menVal) || 0) + (parseInt(carVal) || 0);
             const aVal = row.querySelector('.val-a').value;
             const bVal = row.querySelector('.val-b').value;
             if(menVal || carVal || aVal || bVal) {
-                dataToSave[dateKey] = { men: menVal, car: carVal, a: aVal, b: bVal };
+                dataToSave[dateKey] = {
+                    men: menVal,
+                    car: carVal,
+                    total: totalMC > 0 ? String(totalMC) : "",
+                    a: aVal,
+                    b: bVal
+                };
             }
         });
         const otros = cleanDotsInter(otrosDescInput.value);
@@ -342,10 +350,13 @@
         let totalCantidades = 0;
 
         document.querySelectorAll('.data-row-inter').forEach(row => {
-            const menStr = cleanDotsInter(row.querySelector('.men-input').value);
-            const carStr = cleanDotsInter(row.querySelector('.car-input').value);
-            totalMensajeria += parseInt(menStr) || 0;
-            totalCarga += parseInt(carStr) || 0;
+            const menNum = parseInt(cleanDotsInter(row.querySelector('.men-input').value)) || 0;
+            const carNum = parseInt(cleanDotsInter(row.querySelector('.car-input').value)) || 0;
+            totalMensajeria += menNum;
+            totalCarga += carNum;
+
+            const totalMC = menNum + carNum;
+            row.querySelector('.row-mc-total-inter').innerHTML = totalMC > 0 ? "$ " + formatWithDotsInter(totalMC) : "";
             
             const a = parseInt(row.querySelector('.val-a').value) || 0;
             const b = parseInt(row.querySelector('.val-b').value) || 0;
@@ -433,13 +444,16 @@
 
     function createTableInter(dayList, savedData) {
         const table = document.createElement('table');
-        table.innerHTML = `<thead><tr><th>MES</th><th>MENSAJERÍA</th><th>CARGA</th><th class="col-cant">C1</th><th class="col-cant">C2</th><th class="col-total">TOT</th></tr></thead>`;
+        table.innerHTML = `<thead><tr><th>MES</th><th>MENSAJERÍA</th><th>CARGA</th><th>TOTAL</th><th class="col-cant">C1</th><th class="col-cant">C2</th><th class="col-total">TOT</th></tr></thead>`;
         const tbody = document.createElement('tbody');
         dayList.forEach(dayObj => {
             const tr = document.createElement('tr');
             tr.className = 'data-row-inter';
             tr.setAttribute('data-date', dayObj.label);
-            const rowData = savedData[dayObj.label] || { men: "", car: "", a: "", b: "" };
+            const rowData = savedData[dayObj.label] || { men: "", car: "", total: "", a: "", b: "" };
+            const totalGuardado = rowData.total !== undefined && rowData.total !== ""
+                ? parseInt(cleanDotsInter(rowData.total)) || 0
+                : (parseInt(cleanDotsInter(rowData.men)) || 0) + (parseInt(cleanDotsInter(rowData.car)) || 0);
             
             tr.innerHTML = `
                 <td class="date-col">${dayObj.label}</td>
@@ -455,6 +469,7 @@
                         <input class="currency-input car-input" type="text" value="${formatWithDotsInter(rowData.car)}">
                     </div>
                 </td>
+                <td class="row-mc-total-inter col-sum-mc">${totalGuardado > 0 ? "$ " + formatWithDotsInter(totalGuardado) : ""}</td>
                 <td class="col-cant"><input type="number" class="small-input val-a" value="${rowData.a || ""}"></td>
                 <td class="col-cant"><input type="number" class="small-input val-b" value="${rowData.b || ""}"></td>
                 <td class="row-total-inter col-total"></td>`;
