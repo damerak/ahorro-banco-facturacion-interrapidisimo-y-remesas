@@ -220,7 +220,7 @@
         <div class="header-grid">
             <div class="cell bg-green">Saldo Inicio</div>
             <div class="cell bg-yellow text-red">$ <input type="text" id="saldo-inicio" value="0" oninput="formatAndCalc(this)"></div>
-            <div class="cell"><input type="date" id="fecha-compensacion" oninput="handleFechaCompensacionChange()"></div>
+            <div class="cell bg-cyan">Compensaciones</div>
             
             <!-- SECCIÓN MODIFICADA: 6 SECCIONES HORIZONTALES -->
             <div class="cell" style="grid-column: span 2; padding: 0; display: flex; border: 1px solid black;">
@@ -234,7 +234,7 @@
 
             <div class="cell bg-green">Saldo</div>
             <div class="cell bg-yellow text-red">$ <span id="resumen-saldo">0</span></div>
-            <div class="cell bg-cyan">Compensaciones</div>
+            <div class="cell"><input type="date" id="fecha-compensacion" oninput="handleFechaCompensacionChange()"></div>
             <div class="cell bg-yellow">Deposito</div>
             <div class="cell bg-yellow text-red">$ <span id="resumen-deposito">0</span></div>
 
